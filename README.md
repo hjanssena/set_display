@@ -1,4 +1,5 @@
-Made to make switching resolutions quicker when i need to connect to a projector.
+Hyprland CLI tool.
+It makes switching resolutions quicker when i need to connect to a projector.
 
 Arguments:
         720_extend
