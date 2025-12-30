@@ -6,13 +6,22 @@ use std::io::Write;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        invalid_command();
+        return;
+    }
+
     let layout: &str = args.get(1).unwrap();
 
     match layout {
-        "1080_project_extend" => set_display_layout("1920x1080", false),
-        "1080_project_mirror" => set_display_layout("1920x1080", true),
-        "1080_monitor_extend" => set_display_layout("1920x1080", false),
-        "1080_monitor_mirror" => set_display_layout("1920x1080", true),
+        "720_extend" => set_display_layout("1280x720", false),
+        "720_mirror" => set_display_layout("1280x720", true),
+        "1080_extend" => set_display_layout("1920x1080", false),
+        "1080_mirror" => set_display_layout("1920x1080", true),
+        "1440_extend" => set_display_layout("2560x1440", false),
+        "1440_mirror" => set_display_layout("2560x1440", true),
+        "4k_extend" => set_display_layout("4096x2160", false),
+        "4k_mirror" => set_display_layout("4096x2160", true),
         "help" => print_help(),
         _ => invalid_command(),
     }
@@ -22,11 +31,31 @@ fn set_display_layout(resolution: &str, mirror: bool) {
     let replacement_str = build_replacement_string(resolution, mirror);
 
     let path: String = get_path();
-    let new_contents = read_and_replace_str(&replacement_str, &path);
+    let new_contents = read_and_replace_config(&replacement_str, &path);
     save_changes(path, new_contents);
 }
 
-fn read_and_replace_str(replacement_str: &str, path: &str) -> String {
+fn build_replacement_string(resolution: &str, mirror: bool) -> String {
+    let mut replacement_str = format!("monitor=HDMI-A-1,{resolution}@60,auto,1");
+    if mirror {
+        replacement_str.push_str(",mirror,eDP-1");
+    }
+    replacement_str.push_str("\n");
+    replacement_str
+}
+
+fn get_path() -> String {
+    let path: String;
+
+    match env::home_dir() {
+        Some(home) => path = format!("{}/.config/hypr/hyprland.conf", home.display()),
+        None => panic!("Impossible to get your home dir!"),
+    }
+
+    path
+}
+
+fn read_and_replace_config(replacement_str: &str, path: &str) -> String {
     let contents_result = fs::read_to_string(path);
     if contents_result.is_err() {
         panic!("Could not read {}", path);
@@ -53,35 +82,19 @@ fn save_changes(path: String, new_contents: String) {
     }
 }
 
-fn build_replacement_string(resolution: &str, mirror: bool) -> String {
-    let mut replacement_str = format!("monitor=HDMI-A-1,{resolution}@60,auto,1");
-    if mirror {
-        replacement_str.push_str(",mirror,eDP-1");
-    }
-    replacement_str.push_str("\n");
-    replacement_str
-}
-
-fn get_path() -> String {
-    let path: String;
-
-    match env::home_dir() {
-        Some(home) => path = format!("{}/.config/hypr/hyprland.conf", home.display()),
-        None => panic!("Impossible to get your home dir!"),
-    }
-
-    return path;
-}
-
 fn print_help() {
     print!(
         "Arguments:
-        1080_project_extend
-        1080_project_mirror
-        1080_monitor_extend
-        1080_monitor_mirror
+        720_extend
+        720_mirror
+        1080_extend
+        1080_mirror
+        1440_extend
+        1440_mirror
+        4k_extend
+        4k_mirror
         
-        Example: set_display 1080_project_mirror"
+        Example: set_display 1080_mirror"
     );
 }
 
